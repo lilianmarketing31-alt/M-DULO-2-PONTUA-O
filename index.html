@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Português para Concursos - Módulo 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-option {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col text-slate-900">
+
+    <!-- Container Principal -->
+    <div id="app" class="max-w-md mx-auto w-full flex-grow flex flex-col p-4 sm:p-6">
+        
+        <!-- Tela Inicial (Capa) -->
+        <div id="home-screen" class="flex-grow flex flex-col justify-center items-center text-center space-y-8 animate-fade py-10">
+            
+            <div class="space-y-4">
+                <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                    Simulador de <span class="text-blue-600">Português</span>
+                </h1>
+                <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest bg-slate-200/50 px-4 py-2 rounded-full inline-block">
+                    Módulo 2: Pontuação
+                </h2>
+                
+                <div class="p-6 bg-blue-50 rounded-3xl border border-blue-100 mt-6 shadow-sm">
+                    <p class="text-blue-800 italic font-medium leading-relaxed">
+                        "O sucesso não é o destino, é a jornada. Cada vírgula bem colocada hoje é um passo mais próximo da sua aprovação. Mantenha o foco!"
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-full space-y-3 pt-6">
+                <button onclick="startQuiz(false)" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-5 rounded-2xl shadow-lg shadow-blue-200 text-xl transition-all active:scale-95 flex items-center justify-center gap-2">
+                    <span>Começar Módulo 2</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                </button>
+                <button id="resume-btn" onclick="startQuiz(true)" class="hidden w-full bg-white border-2 border-slate-200 text-slate-700 font-bold py-4 rounded-2xl text-lg hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
+                    Continuar progresso salvo
+                </button>
+            </div>
+        </div>
+
+        <!-- Tela do Quiz -->
+        <div id="quiz-screen" class="hidden flex-grow flex flex-col animate-fade">
+            <div class="flex flex-col gap-4 mb-6">
+                <div class="flex justify-between items-center">
+                    <span id="progress-text" class="text-xs font-bold text-blue-600 uppercase tracking-wider bg-blue-50 px-3 py-1.5 rounded-lg">Questão 1/30</span>
+                    <div class="flex items-center gap-2 text-slate-500 font-mono font-bold bg-slate-100 px-3 py-1.5 rounded-lg text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span id="timer">00:00</span>
+                    </div>
+                </div>
+                <div class="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-blue-600 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-4">
+                <h2 id="question-text" class="text-lg font-bold text-slate-800 leading-relaxed mb-6">Enunciado?</h2>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+
+            <!-- Feedback / Gabarito -->
+            <div id="feedback-panel" class="hidden mb-6 animate-fade">
+                <div class="bg-slate-800 text-white rounded-2xl p-5 shadow-lg">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div id="status-icon" class="rounded-full p-1"></div>
+                        <span id="status-label" class="font-bold uppercase text-xs tracking-widest"></span>
+                    </div>
+                    <p id="explanation-text" class="text-slate-300 text-sm leading-relaxed italic"></p>
+                </div>
+            </div>
+            
+            <button id="next-btn" onclick="handleNext()" disabled class="w-full bg-slate-200 text-slate-400 font-bold py-4 rounded-2xl text-lg transition-all mb-8 cursor-not-allowed">
+                Próxima Questão
+            </button>
+        </div>
+
+        <!-- Tela de Resultado -->
+        <div id="result-screen" class="hidden flex-grow flex flex-col justify-center items-center text-center space-y-6 animate-fade">
+            <div id="result-badge" class="w-24 h-24 rounded-full flex items-center justify-center text-4xl shadow-xl">🏆</div>
+            <div class="space-y-2">
+                <h2 class="text-3xl font-black text-slate-900">Módulo 2 Concluído!</h2>
+                <p id="performance-msg" class="text-slate-500 font-medium"></p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 w-full">
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+                    <p class="text-slate-400 text-xs font-bold uppercase mb-1">Acertos</p>
+                    <div class="text-3xl font-black text-blue-600"><span id="final-score">0</span>/30</div>
+                </div>
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
+                    <p class="text-slate-400 text-xs font-bold uppercase mb-1">Tempo Total</p>
+                    <div id="final-time" class="text-3xl font-black text-slate-800">00:00</div>
+                </div>
+            </div>
+
+            <button onclick="restartQuiz()" class="w-full bg-slate-900 hover:bg-black text-white font-bold py-5 rounded-2xl shadow-lg text-xl transition-all active:scale-95">
+                Refazer Simulado
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "01. Assinale a alternativa em que a vírgula foi usada para separar um vocativo:", a: ["Maria, a vizinha, saiu agora.", "Maria, venha aqui agora!", "Comprei pão, leite, café e açúcar.", "Se chover, não iremos ao parque."], c: 1, f: "Vocativo é um chamamento. Em 'Maria, venha aqui!', estamos chamando a Maria diretamente. Na (A) é um aposto explicativo." },
+            { q: "02. \"Contagem, 30 de março de 2026.\" A vírgula foi usada para separar:", a: ["O aposto", "O adjunto adverbial", "A localidade na data", "O sujeito do predicado"], c: 2, f: "Regra clássica de redação oficial: usa-se vírgula para separar o nome da localidade da indicação de data." },
+            { q: "03. Indique a frase em que a vírgula está INCORRETA:", a: ["Os alunos, estudaram muito para a prova.", "Ontem, os alunos estudaram muito.", "Alunos, estudem muito para a prova!", "Os alunos estudaram muito, porém não passaram."], c: 0, f: "Nunca se separa o sujeito ('Os alunos') do seu verbo ('estudaram') com uma única vírgula." },
+            { q: "04. \"Fui ao mercado e comprei: arroz, feijão e carne.\" O uso dos dois-pontos serve para:", a: ["Indicar uma fala", "Introduzir uma enumeração", "Marcar uma pausa longa", "Separar orações coordenadas"], c: 1, f: "Os dois-pontos preparam o leitor para uma listagem ou enumeração de itens que virá em seguida." },
+            { q: "05. Assinale a frase com a pontuação correta:", a: ["Brasília a capital do Brasil, é linda.", "Brasília, a capital do Brasil é linda.", "Brasília, a capital do Brasil, é linda.", "Brasília a capital do Brasil é, linda."], c: 2, f: "O termo 'a capital do Brasil' é um aposto explicativo e deve vir isolado por vírgulas (antes e depois)." },
+            { q: "06. \"Embora estivesse cansado, continuou a estudar.\" A vírgula isola:", a: ["Uma oração subordinada adverbial antecipada", "Um aposto explicativo", "Um vocativo", "Um adjunto adnominal"], c: 0, f: "Orações subordinadas adverbiais (neste caso, concessiva) quando deslocadas para o início da frase exigem vírgula." },
+            { q: "07. \"Ele disse: — Não voltarei mais aqui.\" O travessão indica:", a: ["Mudança de interlocutor no diálogo", "Uma pausa breve", "O final de uma frase interrogativa", "Um isolamento de aposto"], c: 0, f: "O travessão é o sinal padrão para introduzir a fala direta em diálogos." },
+            { q: "08. Qual frase usa a vírgula para separar orações adversativas (oposição):", a: ["Chegou, viu e venceu.", "Estudou muito, mas não aprendeu nada.", "Sim, eu aceito o desafio.", "Quando sair, feche a porta."], c: 1, f: "A conjunção 'mas' indica oposição, e a vírgula antes dela é obrigatória." },
+            { q: "09. \"O candidato, que era muito esforçado, passou.\" As vírgulas isolam:", a: ["Oração subordinada adjetiva explicativa", "Oração subordinada adjetiva restritiva", "Adjunto adverbial de tempo", "Vocativo"], c: 0, f: "Orações adjetivas explicativas (introduzidas por pronome relativo 'que') devem vir entre vírgulas." },
+            { q: "10. Assinale a alternativa que exige o uso do ponto de interrogação:", a: ["Não sei se ele vem", "Gostaria de saber quando ele vem", "Quando ele virá", "Diga-me quem ele é"], c: 2, f: "'Quando ele virá' é uma pergunta direta, exigindo o sinal de interrogação." },
+            { q: "11. \"Comprei o livro (aquele azul) ontem.\" Os parênteses isolam:", a: ["Uma informação acessória", "O sujeito da frase", "Um vocativo urgente", "Uma citação direta"], c: 0, f: "Parênteses servem para incluir comentários ou detalhes acessórios que não alteram a estrutura básica da frase." },
+            { q: "12. \"Amanhã, se Deus quiser, sairemos.\" As vírgulas isolam:", a: ["Expressão explicativa ou intercalada", "Objeto direto deslocado", "Adjunto adnominal", "Verbo de ligação"], c: 0, f: "'Se Deus quiser' é uma oração intercalada que interrompe o fluxo para acrescentar uma condição ou desejo." },
+            { q: "13. \"O sol brilha; a lua descansa.\" O ponto e vírgula separa:", a: ["Orações coordenadas com certa extensão", "Vocativo e aposto", "Sujeito e predicado", "Artigo e substantivo"], c: 0, f: "O ponto e vírgula marca uma pausa maior que a vírgula em orações coordenadas já completas." },
+            { q: "14. Marque a alternativa com pontuação correta:", a: ["Sim, Lilian, o módulo está pronto.", "Sim Lilian o módulo está pronto.", "Sim Lilian, o módulo está pronto.", "Sim, Lilian o módulo, está pronto."], c: 0, f: "'Lilian' é vocativo e deve estar isolado. O 'Sim' inicial afirmativo também pede vírgula." },
+            { q: "15. \"Apressado, o menino caiu.\" A vírgula isola:", a: ["Adjetivo com função de predicativo antecipado", "Adjunto adnominal", "Complemento nominal", "Objeto direto"], c: 0, f: "'Apressado' é predicativo do sujeito deslocado para o início da frase, o que justifica a vírgula." },
+            { q: "16. Em enumerações, usamos normalmente:", a: ["Ponto final", "Vírgulas", "Pontos de exclamação", "Aspas"], c: 1, f: "A vírgula é o sinal padrão para separar elementos de uma lista ou enumeração." },
+            { q: "17. \"Quem canta, seus males espanta.\" A vírgula aqui é considerada:", a: ["Obrigatória", "Facultativa (estilo enfático)", "Incorreta", "Proibida"], c: 1, f: "Em provérbios, a vírgula é opcional e serve para marcar um ritmo ou ênfase estilística." },
+            { q: "18. \"O médico, logo que chegou, operou o paciente.\" As vírgulas isolam:", a: ["Oração adverbial intercalada", "Objeto indireto", "Agente da passiva", "Sujeito composto"], c: 0, f: "'Logo que chegou' é uma oração adverbial temporal intercalada no meio da principal." },
+            { q: "19. As aspas em: \"Ele é um 'gênio' (no sentido de burro)\" indicam:", a: ["Ironia", "Citação bíblica", "Pergunta direta", "Pausa respiratória"], c: 0, f: "Aspas podem ser usadas para sinalizar ironia ou uso de palavras fora do sentido habitual." },
+            { q: "20. \"Saímos ontem; porém, não nos divertimos.\" O ponto e vírgula antes do \"porém\":", a: ["É proibido", "É usado para separar orações com conjunção adversativa deslocada", "Substitui o ponto final", "Isola o vocativo"], c: 1, f: "O ponto e vírgula reforça a oposição antes de conjunções adversativas como porém, contudo, todavia." },
+            { q: "21. \"Tudo parece difícil, entretanto, nada é impossível.\" A vírgula isola:", a: ["Conjunção adversativa", "Adjunto adnominal", "Sujeito paciente", "Predicativo do objeto"], c: 0, f: "'Entretanto' é uma conjunção adversativa e deve ser precedida de vírgula para marcar a oposição." },
+            { q: "22. \"Rio de Janeiro, 15 de maio.\" A vírgula separa:", a: ["Local e data", "Nome e sobrenome", "Sujeito e verbo", "Verbo e objeto"], c: 0, f: "Assim como no exemplo de datas oficiais, separa-se o topônimo da indicação cronológica." },
+            { q: "23. Marque a frase onde a vírgula isola um Adjunto Adverbial deslocado:", a: ["Naquela manhã, todos acordaram cedo.", "Todos acordaram cedo, naquela manhã.", "Todos, acordaram cedo naquela manhã.", "Naquela, manhã todos acordaram cedo."], c: 0, f: "Quando o adjunto adverbial ('Naquela manhã') inicia a frase, a vírgula marca o deslocamento." },
+            { q: "24. \"Oh! Que dia lindo!\" O ponto de exclamação indica:", a: ["Dúvida", "Emoção ou admiração", "Pergunta", "Enumeração"], c: 1, f: "O ponto de exclamação é usado para expressar surpresa, sentimentos intensos ou admiração." },
+            { q: "25. \"Traga o material: lápis, borracha e papel.\" Os dois-pontos indicam:", a: ["Enumeração", "Citação", "Esclarecimento", "Fala de personagem"], c: 0, f: "Anunciam uma listagem de materiais necessários." },
+            { q: "26. \"Pedro, o carpinteiro, fez a mesa.\" O termo entre vírgulas é:", a: ["Vocativo", "Aposto", "Predicativo", "Sujeito"], c: 1, f: "'O carpinteiro' é um aposto explicativo que define quem é o Pedro." },
+            { q: "27. \"Eles querem, nós não.\" A vírgula indica a omissão do verbo (zeugma):", a: ["Correto", "Incorreto", "Facultativo", "Proibida"], c: 0, f: "Chama-se zeugma a omissão de um termo já citado; a vírgula marca o lugar do verbo 'queremos'." },
+            { q: "28. \"Não saia, pois vai chover.\" A vírgula isola:", a: ["Oração coordenada explicativa", "Oração subordinada adjetiva", "Vocativo", "Aposto"], c: 0, f: "Orações explicativas introduzidas por 'pois', 'porque' ou 'que' exigem vírgula anterior." },
+            { q: "29. \"Desejo-lhe uma coisa: felicidade.\" Os dois-pontos introduzem:", a: ["Um aposto enumerativo/explicativo", "Uma fala direta", "Uma dúvida", "Um vocativo"], c: 0, f: "'Felicidade' funciona como um aposto resumitivo/explicativo da 'coisa' mencionada." },
+            { q: "30. Qual sinal de pontuação finaliza uma frase declarativa:", a: ["Ponto final", "Ponto de interrogação", "Ponto de exclamação", "Dois-pontos"], c: 0, f: "O ponto final é o sinal que encerra afirmações ou negações diretas (frases declarativas)." }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timerSeconds = 0;
+        let timerInterval;
+        let answered = false;
+
+        const homeScreen = document.getElementById('home-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const resumeBtn = document.getElementById('resume-btn');
+        const timerEl = document.getElementById('timer');
+        const feedbackPanel = document.getElementById('feedback-panel');
+
+        window.onload = () => {
+            if (localStorage.getItem('quiz_module2_progress')) {
+                resumeBtn.classList.remove('hidden');
+            }
+        };
+
+        function startQuiz(resume = false) {
+            homeScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            if (resume && localStorage.getItem('quiz_module2_progress')) {
+                const data = JSON.parse(localStorage.getItem('quiz_module2_progress'));
+                currentQuestion = data.currentQuestion;
+                score = data.score;
+                timerSeconds = data.timerSeconds;
+            } else {
+                currentQuestion = 0;
+                score = 0;
+                timerSeconds = 0;
+                localStorage.removeItem('quiz_module2_progress');
+            }
+
+            startTimer();
+            showQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+                const secs = (timerSeconds % 60).toString().padStart(2, '0');
+                timerEl.innerText = `${mins}:${secs}`;
+                saveProgress();
+            }, 1000);
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            answered = false;
+            
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('progress-text').innerText = `Questão ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+            
+            feedbackPanel.classList.add('hidden');
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = "w-full bg-slate-200 text-slate-400 font-bold py-4 rounded-2xl text-lg transition-all cursor-not-allowed";
+
+            q.a.forEach((option, index) => {
+                const letter = String.fromCharCode(65 + index);
+                const button = document.createElement('button');
+                button.className = "btn-option w-full flex items-center p-4 border-2 border-slate-200 rounded-2xl text-left hover:border-blue-400 hover:bg-blue-50 transition-all group";
+                button.innerHTML = `
+                    <span class="badge w-10 h-10 flex items-center justify-center rounded-xl border-2 border-slate-200 bg-slate-50 mr-4 font-bold text-slate-500 group-hover:border-blue-300 transition-colors">${letter}</span>
+                    <span class="text-slate-700 font-semibold">${option}</span>
+                `;
+                button.onclick = () => checkAnswer(index, button);
+                container.appendChild(button);
+            });
+        }
+
+        function checkAnswer(index, element) {
+            if (answered) return;
+            answered = true;
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.btn-option');
+
+            if (index === q.c) {
+                score++;
+                element.classList.replace('border-slate-200', 'border-green-500');
+                element.classList.add('bg-green-50');
+                element.querySelector('.badge').className = "badge w-10 h-10 flex items-center justify-center rounded-xl bg-green-500 text-white mr-4 font-bold";
+                showFeedback(true, q.f);
+            } else {
+                element.classList.replace('border-slate-200', 'border-red-500');
+                element.classList.add('bg-red-50');
+                element.querySelector('.badge').className = "badge w-10 h-10 flex items-center justify-center rounded-xl bg-red-500 text-white mr-4 font-bold";
+                
+                buttons[q.c].classList.replace('border-slate-200', 'border-green-500');
+                buttons[q.c].classList.add('bg-green-50');
+                buttons[q.c].querySelector('.badge').className = "badge w-10 h-10 flex items-center justify-center rounded-xl bg-green-500 text-white mr-4 font-bold";
+                showFeedback(false, q.f);
+            }
+
+            buttons.forEach(btn => btn.classList.remove('hover:border-blue-400', 'hover:bg-blue-50'));
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = false;
+            nextBtn.className = "w-full bg-blue-600 text-white font-bold py-4 rounded-2xl text-lg shadow-lg shadow-blue-200 transition-all active:scale-95";
+            saveProgress();
+        }
+
+        function showFeedback(correct, text) {
+            feedbackPanel.classList.remove('hidden');
+            const icon = document.getElementById('status-icon');
+            const label = document.getElementById('status-label');
+            const explanation = document.getElementById('explanation-text');
+
+            if (correct) {
+                icon.className = "rounded-full p-1 bg-green-500 text-white";
+                icon.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>';
+                label.innerText = "Você acertou!";
+                label.className = "font-bold uppercase text-xs tracking-widest text-green-400";
+            } else {
+                icon.className = "rounded-full p-1 bg-red-500 text-white";
+                icon.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" /></svg>';
+                label.innerText = "Você errou";
+                label.className = "font-bold uppercase text-xs tracking-widest text-red-400";
+            }
+            explanation.innerText = text;
+        }
+
+        function handleNext() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResult();
+            }
+        }
+
+        function saveProgress() {
+            const data = {
+                currentQuestion,
+                score,
+                timerSeconds
+            };
+            localStorage.setItem('quiz_module2_progress', JSON.stringify(data));
+        }
+
+        function showResult() {
+            clearInterval(timerInterval);
+            localStorage.removeItem('quiz_module2_progress');
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-time').innerText = timerEl.innerText;
+
+            const ratio = (score / questions.length) * 10;
+            const msg = document.getElementById('performance-msg');
+            const badge = document.getElementById('result-badge');
+
+            if (ratio < 5) {
+                msg.innerText = "Precisa reforçar as regras de vírgula e aposto. Continue praticando!";
+                badge.innerText = "📚";
+                badge.className = "w-24 h-24 rounded-full flex items-center justify-center text-4xl shadow-xl bg-orange-100";
+            } else if (ratio < 8) {
+                msg.innerText = "Bom desempenho em Pontuação! Ajuste pequenos detalhes para gabaritar.";
+                badge.innerText = "🥈";
+                badge.className = "w-24 h-24 rounded-full flex items-center justify-center text-4xl shadow-xl bg-blue-100";
+            } else {
+                msg.innerText = "Excelente! Você domina a pontuação, essencial para a redação!";
+                badge.innerText = "🏆";
+                badge.className = "w-24 h-24 rounded-full flex items-center justify-center text-4xl shadow-xl bg-green-100";
+            }
+        }
+
+        function restartQuiz() {
+            localStorage.removeItem('quiz_module2_progress');
+            resumeBtn.classList.add('hidden');
+            startQuiz(false);
+        }
+    </script>
+</body>
+</html>
